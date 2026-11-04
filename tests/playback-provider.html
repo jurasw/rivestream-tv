@@ -19,7 +19,7 @@ if(kind==='vidstack')window.hls={media:video,audioTracks:[{lang:'en',name:'Engli
 window.addEventListener('message',function(e){
  if(e.source!==parent||!e.data||!e.data.fixture)return;
  if(e.data.fixture==='time'){time=e.data.time;video.dispatchEvent(new Event('seeked'));}
- if(e.data.fixture==='cue'){Object.defineProperty(english,'activeCues',{configurable:true,get:()=>[{text:'Hello <i>world</i>'}]});english.dispatchEvent(new Event('cuechange'));}
+ if(e.data.fixture==='cue'){if(!english.cues||!english.cues.length)english.addCue(new VTTCue(7,9,'Shifted line'));Object.defineProperty(english,'activeCues',{configurable:true,get:()=>[{text:'Hello <i>world</i>'}]});english.dispatchEvent(new Event('cuechange'));}
  if(e.data.fixture==='probe'){
   var host=document.getElementById('rive-player'),root=host&&host.shadowRoot,ui=document.getElementById('provider-ui');
   var focused=root&&root.querySelector('.f'),open=root&&root.querySelector('.panel.open'),chrome=root&&root.querySelector('.chrome');
@@ -30,9 +30,9 @@ window.addEventListener('message',function(e){
    visible:!!chrome&&chrome.classList.contains('on'),compact:!!chrome&&chrome.classList.contains('compact'),
    focus:focused?(focused.getAttribute('data-f')||focused.getAttribute('data-p')||focused.className):null,
    panel:open?open.className.replace(/\bpanel\b|\bopen\b/g,'').trim():null,
-   items:root?Array.prototype.map.call(root.querySelectorAll('.col+.col .it'),x=>x.textContent):[],
+   items:root?Array.prototype.map.call(root.querySelectorAll('.col:nth-child(2) .it'),x=>x.textContent):[],
    modes:[english.mode,polish.mode],audioTrack:window.hls?window.hls.audioTrack:null,subtitle:root?root.querySelector('.sub span').textContent:'',
-   nextLabel:root?root.querySelector('[data-p="go"] span').textContent:'',nextTitle:root?root.querySelector('.nextp .num').textContent:'',
+   delay:root?(root.querySelector('.col:nth-child(3) .it.sel')||{}).textContent:'',nextLabel:root?root.querySelector('[data-p="go"] span').textContent:'',nextTitle:root?root.querySelector('.nextp .num').textContent:'',
    rows:root?Array.prototype.filter.call(root.querySelectorAll('.row [data-f]'),x=>x.style.display!=='none').map(x=>x.getAttribute('data-f')):[]},'*');
  }
 });

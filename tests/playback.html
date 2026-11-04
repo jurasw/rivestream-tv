@@ -143,6 +143,10 @@
   check('audio and subtitles panel lists provider text tracks',state.panel==='tracks'&&state.items.join()==='Off,English,Polish,Czech');
   await press('down');await press('ok');frame.contentWindow.postMessage({fixture:'cue'},'*');await wait(200);state=await probe(frame);
   check('selected subtitle track is rendered by the overlay',state.modes.join()==='hidden,disabled'&&state.subtitle==='Hello world');
+  await press('right');await press('down',8);state=await probe(frame);
+  check('sync column shifts subtitles 2 s later at once',state.delay==='+2 s'&&state.subtitle==='Shifted line');
+  await press('up',8);await press('left');state=await probe(frame);
+  check('sync back to 0 s shows the original timing',state.delay==='0 s'&&state.subtitle==='Hello world');
   check('subtitle choice is remembered for next episodes',JSON.parse(localStorage.getItem('RiveTVPlaybackSettings')).subtitles==='english');
   check('Back closes the open panel first',RiveTV.revealPlayback()===true);await wait(200);
   state=await probe(frame);check('closing a panel returns focus to its button',!state.panel&&state.focus==='tracks');

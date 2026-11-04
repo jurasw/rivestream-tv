@@ -64,7 +64,7 @@
     '.bar{position:relative;flex:none;width:132px;height:2px;background:#808080;overflow:hidden}.bar i{position:absolute;inset:0;background:#f50723;transform-origin:0 0}' +
     '.ep .r2{display:none;gap:32px;margin-top:16px}.ep.big .r2{display:flex}.ep .syn{width:420px;font-weight:400}.ep .still svg{display:none}' +
     '.ep.f{background:#3a3a3a}.ep.cur.f,.ep.big.f{background:#333}' +
-    '.tracks{width:640px;max-height:600px;border-radius:12px;display:flex;gap:8px;padding:26px 16px 10px;overflow:hidden;background:rgba(22,22,22,.97);border:1px solid rgba(255,255,255,.08);box-shadow:0 16px 48px rgba(0,0,0,.65)}' +
+    '.tracks{width:900px;max-height:600px;border-radius:12px;display:flex;gap:8px;padding:26px 16px 10px;overflow:hidden;background:rgba(22,22,22,.97);border:1px solid rgba(255,255,255,.08);box-shadow:0 16px 48px rgba(0,0,0,.65)}' +
     '.col{position:relative;flex:1;min-width:0}.col header{height:auto;padding:0 0 14px 40px;font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.2px;color:#fff}' +
     '.col .view{max-height:500px;padding-bottom:14px}' +
     '.note{padding:12px 10px 0 40px;font-size:16px;line-height:22px;color:#8c8c8c;white-space:normal}' +
@@ -107,7 +107,7 @@
     '<div class="panel nextp"><header><span class="h">Next episode</span><div><div class="tb white" data-p="go"><i></i>' + icons.triangle + '<span>Next episode</span></div><div class="tb grey" data-p="cancel">Cancel</div></div></header>' +
     '<div class="body"><div class="still">' + icons.bigPlay + '</div><div class="meta"><p class="num"><span></span><span></span></p><p class="syn"></p></div></div></div>' +
     '<div class="panel eps"><header><span class="h"></span><span></span></header><div class="view"><div class="list"></div></div></div>' +
-    '<div class="panel tracks"><div class="col"><header>Audio</header><div class="view"><div class="list"></div></div></div><div class="col"><header>Subtitles</header><div class="view"><div class="list"></div></div></div></div>' +
+    '<div class="panel tracks"><div class="col"><header>Audio</header><div class="view"><div class="list"></div></div></div><div class="col"><header>Subtitles</header><div class="view"><div class="list"></div></div></div><div class="col"><header>Sync</header><div class="view"><div class="list"></div></div></div></div>' +
     '<div class="panel speed"><span class="h">Playback speed</span><div class="rail"></div></div>' +
     '<div class="panel vol"><div class="vt"><div class="vf"></div><div class="vk"></div></div></div>' +
     '</div></div>' +
@@ -175,7 +175,9 @@
   var pausedScreen = false, introShown = false, errorIndex = 0, scrub = null, scrubRepeat = 0;
   var hideTimer, pauseTimer, progressTimer, introTimer, bufferTimer, siteVisible = false, lastStatus = '', statusSent = 0;
   var subTrack = null, subReady = false, audioList = null, subList = null, speedIndex = 2, documentCss = null;
-  var externalCues = null, externalTried = false, audioPicked = false;
+  var externalCues = null, externalTried = false, audioPicked = false, subDelay = 0;
+  var DELAYS = [];
+  for (var step = -40; step <= 40; step++) DELAYS.push(step / 4);
   var AUDIO_MATCH = {ja:/^(ja|jpn|jp)\b|japan|japo|日本/i,en:/^(en|eng)\b|english|angiel/i,pl:/^(pl|pol)\b|polish|polsk|lektor/i};
 
   function siteMode() {
@@ -263,7 +265,7 @@
     renderPlay();renderCues();
   }
   function reset(next) {
-    sessionId = next;nextShown = nextDismissed = nextPreview = introShown = false;scrub = null;subReady = false;externalCues = null;externalTried = false;
+    sessionId = next;nextShown = nextDismissed = nextPreview = introShown = false;scrub = null;subReady = false;externalCues = null;externalTried = false;subDelay = 0;
     if (host) {hideControls();setPausedScreen(false);}
   }
   function onVideo(event) {
@@ -446,7 +448,7 @@
   }
   function openPanel(name,inside) {
     panel = name;zone = inside ? 'panel' : 'row';panelIndex = 0;nextPreview = false;
-    if (name === 'tracks') {audioList = audioMenu();subList = subtitleSource();panelCol = subList.items.length > 1 || audioList.items.length < 2 ? 1 : 0;panelIndex = Math.max(0,(panelCol ? subList : audioList).current);}
+    if (name === 'tracks') {audioList = audioMenu();subList = subtitleSource();panelCol = subList.items.length > 1 || audioList.items.length < 2 ? 1 : 0;panelIndex = Math.max(0,trackColumn(panelCol).current);}
     if (name === 'speed') panelIndex = speedIndex = Math.max(0,RATES.indexOf(video.playbackRate));
     if (name === 'episodes' && view) panelIndex = Math.max(0,view.episodes.findIndex(function (item) {return String(item.episode) === String(view.episode);}));
     renderChrome();arm();report();
@@ -564,14 +566,17 @@
       renderEpisodes();renderFocus();return true;
     }
     if (panel === 'tracks') {
-      var source = panelCol ? subList : audioList;
-      if (key === 'up' || key === 'down') panelIndex = clamp(panelIndex + (key === 'down' ? 1 : -1),0,source.items.length - 1);
-      else if (key === 'left' || key === 'right') {
-        var col = key === 'right' ? 1 : 0;
-        if (col !== panelCol) {panelCol = col;source = panelCol ? subList : audioList;panelIndex = clamp(source.current,0,source.items.length - 1);}
+      var source = trackColumn(panelCol);
+      if (key === 'up' || key === 'down') {
+        panelIndex = clamp(panelIndex + (key === 'down' ? 1 : -1),0,source.items.length - 1);
+        if (panelCol === 2) source.select(panelIndex);
+      } else if (key === 'left' || key === 'right') {
+        var col = clamp(panelCol + (key === 'right' ? 1 : -1),0,2);
+        if (col !== panelCol) {panelCol = col;source = trackColumn(panelCol);panelIndex = clamp(source.current,0,source.items.length - 1);}
       } else if (key === 'ok') {
+        if (panelCol === 1 && panelIndex !== subList.current) subDelay = 0;
         source.select(panelIndex);
-        if (panelCol) act('subtitles',{value:panelIndex ? subList.items[panelIndex].toLowerCase() : 'off'});
+        if (panelCol === 1) act('subtitles',{value:panelIndex ? subList.items[panelIndex].toLowerCase() : 'off'});
         audioList = audioMenu();subList = subtitleSource();
       }
       renderTracks();return true;
@@ -639,17 +644,29 @@
   function renderTracks() {
     if (!audioList) audioList = audioMenu();
     if (!subList) subList = subtitleSource();
-    [audioList,subList].forEach(function (source,col) {
+    [audioList,subList,delaySource()].forEach(function (source,col) {
       var box = el.cols[col].querySelector('.list');box.textContent = '';
       source.items.forEach(function (label,index) {
         var item = document.createElement('div');item.className = 'it' + (index === source.current ? ' sel' : '') + (zone === 'panel' && col === panelCol && index === panelIndex ? ' f' : '');
         item.innerHTML = icons.check;item.appendChild(document.createTextNode(label));
         box.appendChild(item);
       });
-      var hint = col ? view && view.subtitleNote : source.items.some(function (name) {return / — find a server$/.test(name);}) ? 'This server does not have that language. Choose it and I will look on other servers.' : '';
+      var hint = col === 2 ? delayNote() : col ? view && view.subtitleNote : source.items.some(function (name) {return / — find a server$/.test(name);}) ? 'This server does not have that language. Choose it and I will look on other servers.' : '';
       if (hint) {var note = document.createElement('div');note.className = 'note';note.textContent = hint;box.appendChild(note);}
       scrollList(box,col === panelCol ? box.children[panelIndex] : null,486);
     });
+  }
+  function trackColumn(col) {return col === 2 ? delaySource() : col ? subList : audioList;}
+  function delayLabel(value) {
+    if (!value) return '0 s';
+    return (value > 0 ? '+' : '−') + Math.abs(value) + ' s';
+  }
+  function delaySource() {
+    return {items:DELAYS.map(delayLabel),current:Math.max(0,DELAYS.indexOf(subDelay)),select:function (index) {subDelay = DELAYS[index] || 0;renderCues();}};
+  }
+  function delayNote() {
+    if (jwCaptions() && !externalCues) return 'This server draws its own subtitles, so sync does not change them.';
+    return 'Plus shows subtitles later, minus shows them earlier. Up and down change it at once.';
   }
   function renderSpeed() {
     Array.prototype.forEach.call(el.rail.children,function (stop,index) {
@@ -789,12 +806,13 @@
     if (!host) return;
     var lines = [];
     if (externalCues && video) {
-      var now = video.currentTime;
+      var now = video.currentTime - subDelay;
       externalCues.cues.forEach(function (cue) {if (now >= cue[0] && now <= cue[1]) lines.push(cue[2]);});
     }
     try {
-      var cues = !externalCues && subTrack && subTrack.activeCues;
-      if (cues) for (var i = 0; i < cues.length; i++) if (typeof cues[i].text === 'string') lines.push(cues[i].text);
+      var shifted = !externalCues && subTrack && subDelay && video ? subTrack.cues : null, at = video ? video.currentTime - subDelay : 0;
+      var cues = shifted || !externalCues && subTrack && subTrack.activeCues;
+      if (cues) for (var i = 0; i < cues.length; i++) if (typeof cues[i].text === 'string' && (!shifted || at >= cues[i].startTime && at <= cues[i].endTime)) lines.push(cues[i].text);
     } catch (_) {}
     var value = lines.join('\n').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').trim();
     var span = el.sub.querySelector('span');
