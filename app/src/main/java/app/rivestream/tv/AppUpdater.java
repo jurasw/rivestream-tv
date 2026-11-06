@@ -45,7 +45,7 @@ final class AppUpdater {
     interface Host {
         boolean canInstallUpdate();
         void updateMessage(String message,boolean explicit);
-        void updateReady(String version,Runnable install,Runnable later);
+        void updateReady(String version,String notes,Runnable install,Runnable later);
         void updatePermission(Runnable settings,Runnable later);
     }
     static final class Release {
@@ -120,12 +120,12 @@ final class AppUpdater {
                 if(release==null || release.code!=candidate.code || !release.sha.equals(candidate.sha)){
                     post(()->{status="Downloading update "+candidate.version+"…";host.updateMessage(status,false);});
                     File part=new File(directory(),"download.apk");
-                    try{download(candidate,part);verifyApk(context,part,candidate);Files.move(part.toPath(),readyFile().toPath(),StandardCopyOption.REPLACE_EXISTING);}catch(Exception failure){part.delete();throw failure;}
+                    try{download(candidate,part,percent->post(()->{status="Downloading update "+candidate.version+"… "+percent+"%";if(manual)host.updateMessage(status,false);}));verifyApk(context,part,candidate);Files.move(part.toPath(),readyFile().toPath(),StandardCopyOption.REPLACE_EXISTING);}catch(Exception failure){part.delete();throw failure;}
                 }else verifyApk(context,readyFile(),candidate);
                 prefs.edit().putString("ready_json",json).putLong("last_check",System.currentTimeMillis()).apply();release=candidate;
                 final Release update=release;
                 Log.i("RiveUpdate","Verified release "+update.version+" ("+update.code+")");
-                post(()->{busy=false;ready=update;status="Update "+update.version+" gotowa.";if(manual){manual=false;showReady();}else {host.updateMessage(status,false);tryInstall(false);}});
+                post(()->{busy=false;ready=update;status="Update "+update.version+" is ready.";if(manual){manual=false;showReady();}else {host.updateMessage(status,false);tryInstall(false);}});
             }catch(Exception failure){Log.w("RiveUpdate","Update check/download failed",failure);finishCheck("Could not check or download the update. Try again from the menu.");}
         });
     }
@@ -134,7 +134,7 @@ final class AppUpdater {
     private long installedCode() throws Exception{return context.getPackageManager().getPackageInfo(context.getPackageName(),0).getLongVersionCode();}
     private File directory() throws IOException{File dir=new File(context.getFilesDir(),"updates");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Cannot create update directory");return dir;}
     private File readyFile() throws IOException{return new File(directory(),"ready.apk");}
-    private void showReady(){if(ready==null)return;host.updateReady(ready.version,()->tryInstall(true),this::defer);}
+    private void showReady(){if(ready==null)return;host.updateReady(ready.version,ready.notes,()->tryInstall(true),this::defer);}
     private void defer(){if(ready!=null)prefs.edit().putInt("deferred_version",ready.code).apply();}
     private final Runnable waitForIdle=()->tryInstall(false);
     private void tryInstall(boolean explicit){
@@ -172,14 +172,16 @@ final class AppUpdater {
             return manifest(new String(output.toByteArray(),StandardCharsets.UTF_8));
         }finally{connection.disconnect();}
     }
-    private static void download(Release release,File destination) throws Exception{
+    interface Progress{void update(int percent);}
+    private static void download(Release release,File destination,Progress progress) throws Exception{
         HttpURLConnection connection=open(release.url,"application/octet-stream");
         try{
             if(connection.getResponseCode()!=200)throw new IOException("APK HTTP "+connection.getResponseCode());
             long length=connection.getContentLengthLong();if(length>=0&&length!=release.size)throw new IOException("Unexpected APK length");
             try(InputStream input=connection.getInputStream();FileOutputStream output=new FileOutputStream(destination)){
-                byte[] buffer=new byte[65536];long total=0;int n;
-                while((n=input.read(buffer))!=-1){if(Thread.currentThread().isInterrupted())throw new IOException("Interrupted");total+=n;if(total>release.size)throw new IOException("APK too large");output.write(buffer,0,n);}
+                byte[] buffer=new byte[65536];long total=0;int n,reported=0;
+                while((n=input.read(buffer))!=-1){if(Thread.currentThread().isInterrupted())throw new IOException("Interrupted");total+=n;if(total>release.size)throw new IOException("APK too large");output.write(buffer,0,n);
+                    int percent=(int)(total*100/release.size);if(percent>=reported+25 && percent<100){reported=percent-percent%25;progress.update(reported);}}
                 if(total!=release.size)throw new IOException("Incomplete APK");output.getFD().sync();
             }
         }finally{connection.disconnect();}

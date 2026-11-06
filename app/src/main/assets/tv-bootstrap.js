@@ -5,7 +5,7 @@
   if (!window.RiveTVStorageInstalled) {
     window.RiveTVStorageInstalled = true;
     var keys = ['RiveStreamSettings','RiveStreamWatchlist','RiveStreamFBWatchlist',
-      'RiveStreamWatchTracker','RiveStreamContinueWatching','RiveStreamFBContinueWatching','RiveTVProgress','RiveTVPlaybackSettings'];
+      'RiveStreamWatchTracker','RiveStreamContinueWatching','RiveStreamFBContinueWatching','RiveTVProgress','RiveTVPlaybackSettings','RiveTVLiked','RiveTVLastServer'];
     var originalSet = Storage.prototype.setItem, originalRemove = Storage.prototype.removeItem, originalClear = Storage.prototype.clear;
     function mirror(key, value) {
       if (keys.indexOf(key) !== -1 && window.RiveTVStorage) {

@@ -110,11 +110,12 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
     private EditText searchEditor;
     private Runnable updateSearch;
     private AppUpdater updater;
+    private PhoneKeyServer phoneKeys;
+    private static long lastRendererCrash;
 
     @Override @SuppressLint("SetJavaScriptEnabled")
     public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         immersive();
         interRegular=getResources().getFont(R.font.inter);
         interMedium=Typeface.create(interRegular,500,false);
@@ -261,7 +262,11 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
                 if(req.isForMainFrame() && response.getStatusCode()>=400)showError("The server returned error "+response.getStatusCode()+".\nTry again in a moment.");
             }
             @Override public boolean onRenderProcessGone(WebView w,android.webkit.RenderProcessGoneDetail detail){
-                // Activity recreation destroys the failed renderer and restores a usable browser.
+                long now=SystemClock.uptimeMillis();
+                String url=w.getUrl();
+                boolean repeated=now-lastRendererCrash<15000;lastRendererCrash=now;
+                getIntent().putExtra("restore_url",!repeated && url!=null && isRive(Uri.parse(url))?url:HOME);
+                getIntent().putExtra("update_message",repeated?"The page stopped twice. Rivestream TV opened Home.":"The page stopped and was reloaded.");
                 content.removeView(w);w.destroy();web=null;recreate();return true;
             }
         });
@@ -293,10 +298,12 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
         });
         setContentView(root);
         web.requestFocus();
-        if(state==null || web.restoreState(state)==null)web.loadUrl(HOME);
+        String restoreUrl=getIntent().getStringExtra("restore_url");getIntent().removeExtra("restore_url");
+        if(restoreUrl!=null)web.loadUrl(isRive(Uri.parse(restoreUrl))?restoreUrl:HOME);
+        else if(state==null || web.restoreState(state)==null)web.loadUrl(HOME);
         updater=new AppUpdater(this,this);
         android.content.SharedPreferences updates=getSharedPreferences(AppUpdater.PREFS,MODE_PRIVATE);
-        String updateMessage=getIntent().getStringExtra("update_message");if(updateMessage==null)updateMessage=updates.getString("completion_message",null);
+        String updateMessage=getIntent().getStringExtra("update_message");getIntent().removeExtra("update_message");if(updateMessage==null)updateMessage=updates.getString("completion_message",null);
         if(updateMessage!=null){showNotice(updateMessage);updates.edit().remove("completion_message").apply();}
     }
 
@@ -305,9 +312,31 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
         if(!isRive(uri))return;
         String path=uri.getPath();
         boolean watch="/watch".equals(path);
+        if(watch)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if("/settings".equals(path))startPhoneKeys();else stopPhoneKeys();
         if(watchQuick!=null)watchQuick.setVisibility(watch && pageFailed?View.VISIBLE:View.GONE);
         if(errorPlayback!=null)errorPlayback.setVisibility(watch?View.VISIBLE:View.GONE);
         if(watch)web.requestFocus();
+    }
+    private void startPhoneKeys(){
+        if(phoneKeys==null)phoneKeys=new PhoneKeyServer(value->handler.post(()->{
+            if(web==null)return;
+            web.evaluateJavascript("!!(window.RiveTVPlayback && RiveTVPlayback.setSubtitleKey("+JSONObject.quote(value)+"))",result->showNotice("true".equals(result)?"Subtitles key saved from the phone.":"Open Settings again and retry on the phone."));
+        }));
+        final PhoneKeyServer server=phoneKeys;
+        server.start(()->handler.post(()->{if(web!=null && phoneKeys==server)web.evaluateJavascript(phoneScript(),null);}));
+    }
+    private String phoneScript(){
+        String url=phoneKeys==null?null:phoneKeys.url();
+        return "window.RiveTVPhone="+(url!=null?"{url:"+JSONObject.quote(url)+",code:"+JSONObject.quote(phoneKeys.code())+"}":"null")+";\n";
+    }
+    private void stopPhoneKeys(){
+        if(phoneKeys!=null){phoneKeys.stop();phoneKeys=null;}
+    }
+    private boolean onWatch(){
+        String url=web==null?null:web.getUrl();
+        return url!=null && isRive(Uri.parse(url)) && "/watch".equals(Uri.parse(url).getPath());
     }
     private Button makeButton(String title){
         Button b=configureButton(new Button(this),title);
@@ -378,7 +407,7 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
         },1500);
     }
     private void injectNavigation(WebView view){
-        view.evaluateJavascript(viewingStore.restoreScript()+navigationScript,result->{if(web!=null)syncWebFocus(web.hasFocus() && !pointerMode && activeDialog==null);});
+        view.evaluateJavascript(phoneScript()+viewingStore.restoreScript()+navigationScript,result->{if(web!=null)syncWebFocus(web.hasFocus() && !pointerMode && activeDialog==null);});
     }
     private void refreshStorageBootstrap(){
         if(!documentStartSupported || web==null || bootstrapScript==null)return;
@@ -406,11 +435,11 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
         },250);
     }
     private void showSourceError(){
-        if(web==null || pageFailed || !"/watch".equals(Uri.parse(web.getUrl()).getPath()))return;
+        if(web==null || pageFailed || !onWatch())return;
         web.evaluateJavascript("!!(window.RiveTVServers && RiveTVServers.searching())",result->{if(!"true".equals(result))revealSourceError();});
     }
     private void revealSourceError(){
-        if(web==null || pageFailed || !"/watch".equals(Uri.parse(web.getUrl()).getPath()))return;
+        if(web==null || pageFailed || !onWatch())return;
         sourceError=true;errorCursor.setVisibility(View.GONE);watchQuick.setVisibility(View.VISIBLE);errorRetry.setText(R.string.source_servers);
         errorText.setText(R.string.source_blocked);
         errorBar.setVisibility(View.VISIBLE);
@@ -532,16 +561,18 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
         if(explicit)showTvDialog("Updates",message,new String[]{"Close"},new Runnable[]{null},false);
         else showNotice(message);
     }
-    @Override public void updateReady(String version,Runnable install,Runnable later){
-        showTvDialog("Update "+version,"A new version is downloaded and ready to install.",new String[]{"Install","Later"},new Runnable[]{install,later},false);
+    @Override public void updateReady(String version,String notes,Runnable install,Runnable later){
+        String changes=notes==null?"":notes.replaceAll("(?m)^#+\\s*","").replaceAll("\\*\\*","").trim();
+        if(changes.length()>700)changes=changes.substring(0,700).trim()+"…";
+        showTvDialog("Update "+version,"A new version is downloaded and ready to install."+(changes.isEmpty()?"":"\n\nWhat's new:\n"+changes),new String[]{"Install","Later"},new Runnable[]{install,later},false);
     }
     @Override public void updatePermission(Runnable settings,Runnable later){
         showTvDialog("Updates without a USB drive","Allow Rivestream TV to install updates. Turn on the permission for this app in the TV settings, then come back with Back.",new String[]{"Open settings","Later"},new Runnable[]{settings,later},false);
     }
     private void showHelp(){
         android.content.pm.PackageInfo engine=WebView.getCurrentWebViewPackage();
-        String version=engine==null?"brak":engine.versionName;
-        showTvDialog("Remote controls","Arrows — move between items\nOK — open / select\nHold OK — cursor in the player\nMenu or F1 — app options\nBack — controls, then Back again to leave a video\nPlay / pause — control the video\n\nIf the player ignores the arrows, turn on the cursor.\n\nRivestream TV "+BuildConfig.VERSION_NAME+" · Android "+android.os.Build.VERSION.RELEASE+" · WebView "+version,new String[]{"Got it"},new Runnable[]{null},false);
+        String version=engine==null?"unknown":engine.versionName;
+        showTvDialog("Remote controls","Arrows — move between items\nOK — open / select\nHold OK — cursor in the player\nMenu or F1 — app options\nBack — controls, then Back again to leave a video\nPlay / pause — control the video\nNext / previous or Channel up / down — next or previous episode\n\nIf the player ignores the arrows, turn on the cursor.\n\nRivestream TV "+BuildConfig.VERSION_NAME+" · Android "+android.os.Build.VERSION.RELEASE+" · WebView "+version,new String[]{"Got it"},new Runnable[]{null},false);
     }
     private GradientDrawable panelBackground(int color,int radius){GradientDrawable bg=new GradientDrawable();bg.setColor(color);bg.setCornerRadius(dp(radius));return bg;}
     private Drawable errorBackground(){
@@ -718,7 +749,7 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
         for(int i=0;i<options.length();i++){
             JSONObject option=options.optJSONObject(i);if(option==null || option.optBoolean("disabled"))continue;
             final int index=option.optInt("index");if(option.optBoolean("selected"))selectedIndex=labels.size();
-            labels.add((option.optBoolean("selected")?"✓  ":"     ")+option.optString("label")+(captchaServers.contains(option.optString("label").trim())?"  · weryfikacja":""));
+            labels.add((option.optBoolean("selected")?"✓  ":"     ")+option.optString("label")+(captchaServers.contains(option.optString("label").trim())?"  · verification":""));
             callbacks.add(()->web.evaluateJavascript("window.RiveTV && RiveTV.choose("+index+")",result->{if(multiple)activate();}));
         }
         if(labels.isEmpty())return;
@@ -766,7 +797,7 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
     private void startVoiceSearch(){
         android.content.Intent intent=new android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,android.speech.RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH);
-        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE,"en-US");
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE,java.util.Locale.getDefault().toLanguageTag());
         intent.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,"Say a movie or show title");
         intent.setPackage("com.google.android.katniss");
         if(intent.resolveActivity(getPackageManager())==null)intent.setPackage(null);
@@ -816,8 +847,14 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
                 handler.removeCallbacks(repeatArrow);sendArrow();
             }return true;
         }
-        if(down && (key==KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || key==KeyEvent.KEYCODE_MEDIA_PLAY || key==KeyEvent.KEYCODE_MEDIA_PAUSE)){
-            web.evaluateJavascript("window.RiveTV && RiveTV.media('"+(key==126?"play":key==127?"pause":"toggle")+"')",null);
+        if(key==KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || key==KeyEvent.KEYCODE_MEDIA_PLAY || key==KeyEvent.KEYCODE_MEDIA_PAUSE){
+            if(down && event.getRepeatCount()==0)web.evaluateJavascript("window.RiveTV && RiveTV.media('"+(key==126?"play":key==127?"pause":"toggle")+"')",null);
+            return true;
+        }
+        boolean nextKey=key==KeyEvent.KEYCODE_MEDIA_NEXT || key==KeyEvent.KEYCODE_CHANNEL_UP,previousKey=key==KeyEvent.KEYCODE_MEDIA_PREVIOUS || key==KeyEvent.KEYCODE_CHANNEL_DOWN;
+        if((nextKey || previousKey) && onWatch()){
+            if(down && event.getRepeatCount()==0)web.evaluateJavascript("!!(window.RiveTVPlayback && RiveTVPlayback."+(nextKey?"next":"previous")+"())",result->{if(!"true".equals(result))showNotice(nextKey?"No next episode here.":"No previous episode here.");});
+            return true;
         }
         if(down && (key==KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || key==KeyEvent.KEYCODE_MEDIA_REWIND)){
             web.evaluateJavascript("window.RiveTV && RiveTV.media('"+(key==KeyEvent.KEYCODE_MEDIA_FAST_FORWARD?"forward":"rewind")+"')",null);return true;
@@ -873,9 +910,9 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
     }
     @Override public void onBackPressed(){goBack();}
     @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);if(web!=null)web.saveState(state);}
-    @Override protected void onPause(){if(updater!=null)updater.onPause();keyboardRequested=false;backPressedHere=false;centerPressedHere=false;stopArrowNavigation();arrowGeneration++;handler.removeCallbacks(longPress);if(web!=null){web.evaluateJavascript("window.RiveTV && RiveTV.media('pause')",null);web.onPause();}CookieManager.getInstance().flush();super.onPause();}
-    @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();if(updater!=null)updater.onResume();}
-    @Override protected void onDestroy(){if(updater!=null)updater.close();handler.removeCallbacksAndMessages(null);if(web!=null){web.stopLoading();content.removeView(web);web.destroy();web=null;}super.onDestroy();}
+    @Override protected void onPause(){stopPhoneKeys();if(updater!=null)updater.onPause();keyboardRequested=false;backPressedHere=false;centerPressedHere=false;stopArrowNavigation();arrowGeneration++;handler.removeCallbacks(longPress);if(web!=null){web.evaluateJavascript("window.RiveTV && RiveTV.media('pause')",null);web.onPause();}CookieManager.getInstance().flush();super.onPause();}
+    @Override protected void onResume(){super.onResume();if(web!=null){web.onResume();if(web.getUrl()!=null && isRive(Uri.parse(web.getUrl())) && "/settings".equals(Uri.parse(web.getUrl()).getPath()))startPhoneKeys();}if(updater!=null)updater.onResume();}
+    @Override protected void onDestroy(){stopPhoneKeys();if(updater!=null)updater.close();handler.removeCallbacksAndMessages(null);if(web!=null){web.stopLoading();content.removeView(web);web.destroy();web=null;}super.onDestroy();}
     private final class SpinnerView extends View{
         final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);final RectF arc=new RectF();
         final ObjectAnimator spin=ObjectAnimator.ofFloat(this,View.ROTATION,0f,360f);

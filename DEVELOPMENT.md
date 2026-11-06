@@ -22,6 +22,21 @@ Regresje: `scripts/test-playback.sh` — 62 kontrole preferencji, odliczania, pa
 
 Lokalna aplikacja APK do obsługi **https://www.rivestream.app/** pilotem telewizora. Ma menu TV, zaznaczanie kafelków strzałkami, wyszukiwanie klawiaturą ekranową z jej systemowym dyktowaniem, listy wyboru dostosowane do pilota, pełny ekran odtwarzacza oraz przełączany kursor do osadzonych odtwarzaczy. Podczas oglądania menu boczne chowa się automatycznie. Historia, ustawienia strony i sesja są zapisywane w prywatnym WebView aplikacji.
 
+## Wersja 1.10.0 — zwiastuny, ustawienia napisów i klucz z telefonu
+
+- Okno tytułu ma przycisk Trailer (YouTube z `movieVideos`/`tvVideos`, osadzony `youtube-nocookie.com`). OK pauzuje, Wstecz zamyka. Przycisk znika, gdy TMDB nie ma filmu z YouTube.
+- Okno tytułu z „Continue Watching” ma przycisk usuwania. Używa funkcji strony z `method:"DELETE"`, a bez niej edytuje `RiveStreamContinueWatching`. Rząd pokazuje do 40 pozycji.
+- Kciuk w górę dodaje na Start rząd „Because You Liked …” (`tvRelated`/`movieRelated`, w razie braku `…Similar`) dla ostatnio polubionego tytułu. `RiveTVLiked` i `RiveTVLastServer` są w kopii Androida.
+- Rzędy katalogu doładowują kolejne strony przy przewijaniu w prawo (do 5 stron). Nie dotyczy Top 10, Continue Watching, My List ani „Because You Liked”.
+- Ustawienia: napisy na start odcinka (ostatnie, wyłączone, angielskie, polskie), rozmiar napisów, tło napisów i przycisk Skip intro. Skip intro to przybliżenie: w pierwszych 4 minutach odcinka OK przy schowanych kontrolkach przewija o 85 s.
+- Klawisze Next/Previous i Channel up/down na `/watch` przełączają odcinek (poprzedni w obrębie sezonu).
+- Na stronie Ustawień aplikacja uruchamia w sieci lokalnej formularz (port 8765, inaczej losowy) do wpisania klucza Wyzie z telefonu. Wymaga 4-cyfrowego kodu z ekranu, blokuje się po 5 błędnych kodach i działa tylko, gdy Ustawienia są otwarte.
+- Ekran nie gaśnie tylko na `/watch`. Wyszukiwanie głosowe używa języka TV. Po awarii renderera aplikacja wraca na tę samą stronę, a po drugiej awarii w ciągu 15 s na Start.
+- Okno aktualizacji pokazuje opis wydania; ręczne sprawdzenie pokazuje postęp pobierania.
+- Usunięto nieaktywne przyciski dzwonka i wyciszenia oraz resztki polskiego tekstu. Rzędy Top 10 nie podają już kraju, bo dane TMDB są globalne.
+
+Testy: `scripts/test-navigation.sh` 112/112, `scripts/test-playback.sh` 106/106, `scripts/test-updates.sh` przechodzi, Android Lint bez błędów (JDK 17; z JDK 25 Lint się nie uruchamia). `scripts/test-input.sh` kończy się na „focus advances while Down is held” na emulatorze headless — tak samo na wersji 1.9.8.
+
 ## Wersja 1.9.0 — napisy z Wyzie i preferowany język audio
 
 Napisy strony pochodziły z `subs.1shows.app`, którego domena już nie istnieje. Lista napisów pochodzi teraz z Wyzie Subs (`https://sub.wyzie.io/search`), które wymaga darmowego klucza (store.wyzie.io/redeem). Klucz wpisuje się w Ustawieniach („Klucz Wyzie do napisów”). Jest zapisany w `RiveTVPlaybackSettings` (prywatna kopia Androida) i używany tylko w głównej ramce; nie trafia do ramek dostawców. Panel „Audio / Napisy” pokazuje napisy serwera, a pod nimi języki z Wyzie (polski i angielski pierwsze, bez powtórzeń, tylko adresy HTTPS). Wybrany plik SRT/VTT pobiera i parsuje główna ramka (UTF-8, a w razie błędu cp1250), a gotowe napisy trafiają do ramki z wideo. Wybór języka jest zapamiętywany i włączany automatycznie w kolejnych odcinkach. Napisy wyglądają jak w Netflixie na TV: biały półgruby tekst bez tła z miękkim cieniem.

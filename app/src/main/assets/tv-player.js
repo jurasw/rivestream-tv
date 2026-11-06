@@ -91,9 +91,11 @@
     '.err{position:absolute;left:440px;top:50%;width:560px;padding:30px;margin-top:-110px;background:#262626;border-radius:4px;display:none}.err.on2{display:block}' +
     '.err p{margin:0 0 12px;font-size:24px;font-weight:500}.err span{display:block;font-size:18px;line-height:22px;color:#d2d2d2;margin-bottom:26px}.err div{display:flex;gap:14px}' +
     '.sub{position:absolute;left:144px;right:144px;bottom:9.5%;text-align:center;transition:transform .3s ease;pointer-events:none}.sub.up{transform:translateY(-150px)}' +
-    '.sub span{display:inline-block;font-size:44px;line-height:1.22;font-weight:600;letter-spacing:.2px;color:#fff;white-space:pre-line;text-shadow:0 0 7px rgba(0,0,0,.9),0 2px 3px rgba(0,0,0,.85),0 0 1px #000}';
+    '.sub span{display:inline-block;font-size:44px;line-height:1.22;font-weight:600;letter-spacing:.2px;color:#fff;white-space:pre-line;text-shadow:0 0 7px rgba(0,0,0,.9),0 2px 3px rgba(0,0,0,.85),0 0 1px #000}' +
+    '.sub.s-small span{font-size:34px}.sub.s-large span{font-size:56px}.sub.bg span{padding:4px 16px;border-radius:4px;background:rgba(0,0,0,.78);text-shadow:none}.sub.bg span:empty{padding:0;background:none}' +
+    '.skip{position:absolute;right:96px;bottom:140px;display:none;align-items:center;height:56px;padding:0 30px;border-radius:4px;background:#fff;color:#000;font-size:22px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.5)}.skip.on2{display:flex}';
   var markup = '<div class="stage">' +
-    '<div class="sub"><span></span></div>' +
+    '<div class="sub"><span></span></div><div class="skip">Skip intro</div>' +
     '<div class="spin"><svg viewBox="0 0 72 72" fill="none"><circle cx="36" cy="36" r="33" stroke="rgba(255,255,255,.15)" stroke-width="6"/><path d="M36 3A33 33 0 0 1 69 36" stroke="#e50914" stroke-width="6" stroke-linecap="round"/></svg></div>' +
     '<div class="intro off"><p></p><p></p></div>' +
     '<div class="paused off"><div class="text"><p class="eyebrow">You’re watching</p><p class="big"></p><p class="sub2"></p><p class="epl"></p><p class="desc"></p></div><p class="label">Paused</p></div>' +
@@ -172,7 +174,7 @@
   var host, shadow, el = {}, video = null, marked = [], sessionId = null, view = null, viewText = '';
   var visible = false, compact = false, panel = null, zone = 'row', rowIndex = 0, topIndex = 0;
   var panelIndex = 0, panelCol = 1, nextFocus = 0, nextShown = false, nextDismissed = false, nextPreview = false;
-  var pausedScreen = false, introShown = false, errorIndex = 0, scrub = null, scrubRepeat = 0;
+  var pausedScreen = false, introShown = false, introSkipped = false, errorIndex = 0, scrub = null, scrubRepeat = 0;
   var hideTimer, pauseTimer, progressTimer, introTimer, bufferTimer, siteVisible = false, lastStatus = '', statusSent = 0;
   var subTrack = null, subReady = false, audioList = null, subList = null, speedIndex = 2, documentCss = null;
   var externalCues = null, externalTried = false, audioPicked = false, subDelay = 0;
@@ -201,13 +203,13 @@
     shadow = host.attachShadow({mode:'open'});
     shadow.innerHTML = '<style>' + css + '</style>' + markup;
     function q(selector) {return shadow.querySelector(selector);}
-    ['stage','chrome','progress','time','scrub','thumb','title','intro','paused','spin','err','sub','row'].forEach(function (name) {el[name] = q('.' + name);});
+    ['stage','chrome','progress','time','scrub','thumb','title','intro','paused','spin','err','sub','row','skip'].forEach(function (name) {el[name] = q('.' + name);});
     el.played = q('.played');el.buf = q('.buf');el.nextp = q('.nextp');el.eps = q('.eps');el.tracks = q('.tracks');el.speed = q('.speed');el.vol = q('.vol');
     el.cols = shadow.querySelectorAll('.col');el.rail = q('.rail');
     RATES.forEach(function (rate,index) {
       var stop = document.createElement('div');stop.className = 'stop';stop.style.left = [0,186,364,550,736][index] + 'px';
       stop.innerHTML = '<b></b><i></i><span></span>';
-      stop.querySelector('span').textContent = rate === 1 ? '1x (Normalna)' : rate + 'x';
+      stop.querySelector('span').textContent = rate === 1 ? '1x (Normal)' : rate + 'x';
       el.rail.appendChild(stop);
     });
     window.addEventListener('resize',layout);
@@ -265,7 +267,7 @@
     renderPlay();renderCues();
   }
   function reset(next) {
-    sessionId = next;nextShown = nextDismissed = nextPreview = introShown = false;scrub = null;subReady = false;externalCues = null;externalTried = false;subDelay = 0;
+    sessionId = next;nextShown = nextDismissed = nextPreview = introShown = introSkipped = false;scrub = null;subReady = false;externalCues = null;externalTried = false;subDelay = 0;
     if (host) {hideControls();setPausedScreen(false);}
   }
   function onVideo(event) {
@@ -309,6 +311,17 @@
     lines[1].textContent = view.type === 'tv' ? 'Ep. ' + view.episode + (view.episodeTitle ? ' „' + view.episodeTitle + '”' : '') : view.title;
     el.intro.className = 'intro on';
     clearTimeout(introTimer);introTimer = setTimeout(function () {el.intro.className = 'intro off';},4500);
+  }
+  function skipWindow() {
+    return !!(view && view.type === 'tv' && view.skipIntro && video && !introSkipped && !errorShown() && !video.paused && video.currentTime >= 5 && video.currentTime < 240);
+  }
+  function renderSkip() {
+    if (host) el.skip.classList.toggle('on2',skipWindow() && !visible && !pausedScreen);
+  }
+  function skipIntro() {
+    introSkipped = true;
+    try { video.currentTime = Math.min(video.duration - 5,video.currentTime + 85); } catch (_) {}
+    renderSkip();
   }
   function setPausedScreen(on) {
     pausedScreen = on;
@@ -355,6 +368,7 @@
     rowIndex = clamp(rowIndex,0,names.length - 1);
     el.chrome.className = 'chrome ' + (visible ? 'on' : 'off') + (compact ? ' compact' : '') + (panel ? ' paneled' : '');
     el.sub.classList.toggle('up',visible && !compact);
+    renderSkip();
     el.title.querySelector('b').textContent = view ? view.title || '' : '';
     el.title.querySelector('span').textContent = view && view.type === 'tv' ? 'Ep. ' + view.episode + (view.episodeTitle ? '  ' + view.episodeTitle : '') : '';
     [['next',el.nextp],['episodes',el.eps],['tracks',el.tracks],['speed',el.speed],['volume',el.vol]].forEach(function (pair) {pair[1].classList.toggle('open',visible && panel === pair[0]);});
@@ -491,6 +505,7 @@
       else show(false,'row',0);
       return true;
     }
+    if (!visible && key === 'ok' && skipWindow()) {skipIntro();return true;}
     if (!visible) {
       if (key === 'ok') {command('toggle');if (video.paused) show(false,'row',0);}
       else if (key === 'left' || key === 'right') {show(true,'progress');scrubBy(key === 'right' ? 1 : -1,repeat);}
@@ -855,6 +870,9 @@
   function applyView(next) {
     view = next;
     if (!host) return;
+    el.sub.classList.toggle('s-small',!!view && view.subSize === 'small');
+    el.sub.classList.toggle('s-large',!!view && view.subSize === 'large');
+    el.sub.classList.toggle('bg',!!view && view.subBg === true);
     updateNext();
     if (visible) renderChrome();
   }
@@ -886,7 +904,7 @@
       if (site) document.documentElement.removeAttribute('data-rive-player');
       else if (!document.documentElement.hasAttribute('data-rive-player')) document.documentElement.setAttribute('data-rive-player','');
       host.hidden = site;
-      syncSubtitles();syncAudio();buffering();renderError();
+      syncSubtitles();syncAudio();buffering();renderError();renderSkip();
       if (externalCues) renderCues();
       if (!visible && !introShown && !video.paused && video.currentTime < 30) intro();
     }
@@ -1016,6 +1034,7 @@
       episodeTitle:current ? current.title : '',synopsis:current && current.synopsis || text(details.overview,400),
       tagline:text(details.tagline,120),still:current ? current.still : '',backdrop:still(details.backdrop_path),
       hasNext:info.hasNext,next:info.hasNext ? next : null,episodes:episodes,subtitles:info.subtitles,audioLanguage:info.audioLanguage,
+      skipIntro:info.skipIntro === true,subSize:info.subtitleSize,subBg:info.subtitleBackground === true,
       external:externalSubtitles(info).map(function (item) {return item.label;}),subtitleNote:subtitleSearch.note || ''};
   }
   function rootTick() {

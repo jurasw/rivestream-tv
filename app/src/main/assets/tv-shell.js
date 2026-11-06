@@ -27,14 +27,13 @@
     plus:'<svg viewBox="0 0 24 24" fill="none"><path d="M3 12h18M12 3v18" stroke="currentColor" stroke-width="1.6"/></svg>',
     check:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="1.8"/></svg>',
     thumb:'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.98 5.38V8c0 .17-.03.35-.1.52-1.17 2.63-2.89 3.93-4.53 4.22-.04 0-.08.03-.1.05v4.24h.03c1.35-.08 2.22.07 2.9.3.32.11.6.24.82.35l.06.03c.2.1.35.17.52.23.09.03.36.07.84.1.45.02 1 .02 1.6 0 1.18-.01 2.48-.08 3.32-.13h.04c.09 0 .15-.01.18-.02l.06-.12c.05-.23 0-.56-.07-.95-.08-.43.14-.8.43-1 .5-.33.52-.74.47-.87-.08-.25-.11-.63.1-.96.21-.33.2-.54.17-.68-.04-.16-.14-.31-.3-.46a1.04 1.04 0 0 1-.18-1.24c.08-.16.08-.27.07-.34-.01-.08-.06-.16-.14-.26a1.3 1.3 0 0 0-.4-.29h-3.42V8.47c0-1.96-.45-2.7-.83-2.97-.38-.28-.91-.27-1.54-.12zm2.27-.92c.88.65 1.35 1.92 1.35 4.01v.96h2.22c.14 0 .26.04.35.07.1.03.2.08.3.14.2.11.43.27.63.5.2.22.38.52.45.89.06.33.02.68-.12 1.02.2.23.42.54.52.95.12.5.04 1.04-.29 1.6.21.71-.07 1.6-.84 2.19.06.34.12.82.04 1.25-.06.28-.19.6-.47.83-.28.24-.62.33-1 .34-.85.05-2.16.12-3.36.14-.6.01-1.19 0-1.67-.02-.46-.02-.91-.06-1.2-.16-.23-.08-.45-.19-.64-.29l-.06-.03a5.6 5.6 0 0 0-.68-.29c-.49-.17-1.2-.3-2.43-.23A1.27 1.27 0 0 1 5 17.03V12.8c0-.72.56-1.22 1.13-1.32 1.15-.21 2.57-1.15 3.6-3.49V5.37c0-.57.38-1.1.96-1.24.66-.15 1.7-.3 2.56.33z" fill="currentColor"/></svg>',
+    remove:'<svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8"/></svg>',
     caret:'<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z" fill="currentColor"/></svg>',
     search:'<svg viewBox="0 0 24 24" fill="none"><circle cx="10.7" cy="10.7" r="7.83" stroke="currentColor" stroke-width="1.74"/><path d="M21.56 22l-5.96-6.03" stroke="currentColor" stroke-width="1.74"/></svg>',
     mic:'<svg viewBox="0 0 24 24" fill="none"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     space:'<svg viewBox="0 0 24 24" fill="none"><path d="M3 10v4.5h18V10" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     del:'<svg viewBox="0 0 24 24" fill="none"><path d="M8.5 5H21v14H8.5L2 12z" fill="currentColor"/><path d="M11.5 9l6 6m0-6l-6 6" stroke="#2a2a2a" stroke-width="1.8"/></svg>',
-    bell:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5c-3.2 0-5.6 2.5-5.6 5.7v3.6L4.6 16v1h14.8v-1l-1.8-3.2V9.2c0-3.2-2.4-5.7-5.6-5.7zM9.7 19.2a2.4 2.4 0 0 0 4.6 0" stroke="currentColor" stroke-width="1.6"/></svg>',
     close:'<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#181818"/><path fill-rule="evenodd" d="M17.18 18l-5.09-5.09 1.13-1.13 5.09 5.09 5.1-5.09 1.13 1.13L19.45 18l5.09 5.09-1.13 1.13-5.09-5.09-5.1 5.09-1.13-1.13z" fill="#fff"/></svg>',
-    mute:'<svg viewBox="0 0 24 24" fill="none"><path d="M11 5L6.5 8.6H3.5v6.8h3L11 19z" stroke="currentColor" stroke-width="1.5"/><path d="M15 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.5"/></svg>',
     bigPlay:'<svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="35" fill="#000" fill-opacity=".45" stroke="#fff" stroke-width="2"/><path d="M53 34.3c1.3.8 1.3 2.6 0 3.4L29.8 51.3c-1.3.8-3-.2-3-1.7V22.4c0-1.5 1.7-2.5 3-1.7z" fill="#fff"/></svg>'
   };
   var logo = '<svg class="logo" viewBox="0 0 132 36"><defs><linearGradient id="rive-shell-logo" x1="0" y1="0" x2="1" y2=".75"><stop offset="0" stop-color="#f69b65"/><stop offset=".5" stop-color="#ed5c91"/><stop offset="1" stop-color="#ef009d"/></linearGradient></defs>' +
@@ -127,7 +126,7 @@
     '.mh{position:relative;height:514px;background:#000 center top/cover no-repeat}.mh::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,24,24,0) 49%,#181818 100%),linear-gradient(90deg,rgba(24,24,24,.55) 0%,rgba(24,24,24,0) 55%)}' +
     '.mh .x{position:absolute;right:16px;top:16px;width:40px;height:40px;z-index:2}' +
     '.mh .tp2{position:absolute;left:52px;bottom:112px;width:420px;z-index:1;display:flex;flex-direction:column;gap:12px}.mh .art{height:150px}.mh .art img{max-width:400px;max-height:150px}.mh .art b{font-size:46px}' +
-    '.mh .bs{position:absolute;left:52px;bottom:44px;padding:0;z-index:1}.mh .tb{height:52px}.mh .mt2{position:absolute;right:52px;bottom:48px;width:44px;height:44px;padding:10px;border-radius:50%;border:2px solid rgba(255,255,255,.5);color:rgba(255,255,255,.8);z-index:1}' +
+    '.mh .bs{position:absolute;left:52px;bottom:44px;padding:0;z-index:1}.mh .tb{height:52px}' +
     '.mi{display:flex;gap:32px;padding:4px 52px 20px}.ml{flex:1;min-width:0}.ml .meta{padding:0;margin:0}.ms{margin-top:18px;font-size:19px;line-height:29px}' +
     '.mr{width:250px;flex:none;font-size:17px;line-height:23px}.mr p{margin-bottom:12px}.mr span{color:#777}' +
     '.sec{display:flex;align-items:center;justify-content:space-between;padding:0 52px;margin:34px 0 20px}.sec h2{margin:0;font-size:28px;line-height:34px;font-weight:500}.sec em{font-style:normal;font-size:20px;color:#d2d2d2}' +
@@ -151,14 +150,17 @@
     '.list .in2{transition:transform .2s}' +
     '.spin{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;border:6px solid rgba(255,255,255,.15);border-top-color:#e50914;animation:spin 1s linear infinite;opacity:0;transition:opacity .2s;z-index:20}.spin.on{opacity:1}' +
     '@keyframes spin{to{transform:rotate(360deg)}}' +
-    '.idle .cd.f{transform:none;box-shadow:none}';
+    '.idle .cd.f{transform:none;box-shadow:none}' +
+    '.trl{position:absolute;inset:0;z-index:30;background:#000}.trl iframe{position:absolute;inset:0;width:100%;height:100%;border:0}' +
+    '.trl p{position:absolute;left:58px;top:36px;margin:0;padding:8px 16px;border-radius:4px;background:rgba(0,0,0,.6);font-size:18px;color:#d2d2d2;z-index:1;transition:opacity .6s}.trl p.off{opacity:0}' +
+    '.liked{background:#fff!important;border-color:#fff!important;color:#000!important}';
   var documentStyle = '@font-face{font-family:"Rive Inter";src:url("' + ASSETS + 'fonts/Inter-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}' +
     'html[data-rive-shell],html[data-rive-shell] body{overflow:hidden!important;background:#141414!important}html[data-rive-shell] body{display:none!important}';
 
   var nav = window.RiveTV, original = {};
   var host, shadow, el = {}, active = false, ready = false, suspended = false;
   var view = null, focus = {block:-1, index:0}, navIndex = 0, pageY = 0;
-  var modal = null, modalStack = [], list = null;
+  var modal = null, modalStack = [], list = null, trailer = null;
   var previewTimer = 0, previewFor = null, renderToken = 0;
   var cache = {}, siteCache = {}, require = null, auth = null, genreNames = null;
   var watchlist = {movie:[], tv:[]}, liked = readJSON('RiveTVLiked', []);
@@ -318,6 +320,60 @@
     var key = item.type + ':' + item.id;
     liked = isLiked(item) ? liked.filter(function (k) { return k !== key; }) : [key].concat(liked).slice(0, 500);
     try { localStorage.setItem('RiveTVLiked', JSON.stringify(liked)); } catch (_) {}
+    invalidate('liked');
+  }
+  function removeContinue(item) {
+    var fn = siteFunction('"RiveStreamContinueWatching"', function (src) { return src.indexOf('method:"DELETE"') !== -1; });
+    var done = fn ? Promise.resolve().then(function () { return fn({type:item.type, id:String(item.id)}); }).catch(function () {}) : Promise.resolve();
+    return done.then(function () {
+      try {
+        var data = readJSON('RiveStreamContinueWatching', {});
+        if (item.type === 'movie') data.movie = (data.movie || []).filter(function (id) { return String(id) !== String(item.id); });
+        else data.tv = (data.tv || []).filter(function (entry) { return !entry || String(entry.id) !== String(item.id); });
+        data.timestamp = Date.now();
+        localStorage.setItem('RiveStreamContinueWatching', JSON.stringify(data));
+      } catch (_) {}
+      invalidate('cw');
+    });
+  }
+  function likedRow(spec) {
+    var key = liked[0];
+    if (!key) return Promise.resolve([]);
+    var parts = key.split(':'), type = parts[0], id = parts[1];
+    if ((type !== 'movie' && type !== 'tv') || !id) return Promise.resolve([]);
+    return request({requestID:type === 'tv' ? 'tvData' : 'movieData', id:id}).then(function (data) {
+      var source = normalize(data, type);
+      if (!source) return [];
+      spec.title = 'Because You Liked ' + source.title;
+      return results({requestID:type === 'tv' ? 'tvRelated' : 'movieRelated', id:id, page:1}, type).then(function (items) {
+        return items.length ? items : results({requestID:type === 'tv' ? 'tvSimilar' : 'movieSimilar', id:id, page:1}, type);
+      });
+    });
+  }
+  function trailerKey(item) {
+    return request({requestID:item.type === 'tv' ? 'tvVideos' : 'movieVideos', id:item.id}).then(function (data) {
+      var videos = ((data && data.results) || []).filter(function (v) { return v && v.site === 'YouTube' && /^[\w-]{6,20}$/.test(v.key || ''); });
+      var rank = function (v) { return (v.type === 'Trailer' ? 0 : v.type === 'Teaser' ? 1 : 2) + (v.official ? 0 : .5); };
+      videos.sort(function (a, b) { return rank(a) - rank(b); });
+      return videos[0] ? videos[0].key : null;
+    }, function () { return null; });
+  }
+  function openTrailer(key) {
+    closeTrailer();
+    var node = document.createElement('div');node.className = 'trl';
+    node.innerHTML = '<iframe allow="autoplay; encrypted-media; fullscreen" src="https://www.youtube-nocookie.com/embed/' + key + '?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + '"></iframe><p>OK pauses  ·  Back closes the trailer</p>';
+    el.stage.appendChild(node);
+    trailer = {node:node, paused:false};
+    setTimeout(function () { if (trailer && trailer.node === node) node.querySelector('p').classList.add('off'); }, 4000);
+  }
+  function trailerCommand(name) {
+    if (!trailer) return;
+    try { trailer.node.querySelector('iframe').contentWindow.postMessage(JSON.stringify({event:'command', func:name, args:[]}), '*'); } catch (_) {}
+  }
+  function closeTrailer() {
+    if (!trailer) return false;
+    trailer.node.remove();trailer = null;
+    return true;
   }
   function continueEntries() {
     var get = siteFunction('"RiveStreamContinueWatching"', function (src) { return !/method:"(PUT|DELETE)"/.test(src); });
@@ -329,7 +385,7 @@
       (data.movie || []).forEach(function (id) { out.push({type:'movie', id:String(id), date:0}); });
       (data.tv || []).forEach(function (entry) { if (entry && entry.id) out.push({type:'tv', id:String(entry.id), season:Number(entry.season) || 1, episode:Number(entry.episode) || 1}); });
       out.forEach(function (entry) { entry.progress = progress(entry, tracker); });
-      return out.slice(0, 20);
+      return out.slice(0, 40);
     });
   }
   function progress(entry, tracker) {
@@ -368,57 +424,58 @@
     home:function () {
       return [
         {key:'cw', title:'Continue Watching', kind:'cw', load:function () { return continueEntries().then(fromIds); }},
-        {key:'trend', title:'Picked for You', load:function () { return results({requestID:'trending', page:1}); }, hero:true},
-        {key:'new', title:'New on Rive', load:function () { return results({requestID:'latestMovie', page:1}, 'movie'); }},
-        {key:'top-movie', title:'Top 10 Movies in Poland Today', kind:'top', load:function () { return results({requestID:'trendingMovieDay', page:1}, 'movie', 10); }},
-        {key:'love', title:'We Think You’ll Love These', load:function () { return results({requestID:'popularMovie', page:1}, 'movie'); }},
+        {key:'trend', title:'Picked for You', load:function (page) { return results({requestID:'trending', page:page || 1}); }, hero:true},
+        {key:'liked', title:'Because You Liked', load:function () { return likedRow(this); }},
+        {key:'new', title:'New on Rive', load:function (page) { return results({requestID:'latestMovie', page:page || 1}, 'movie'); }},
+        {key:'top-movie', title:'Top 10 Movies Today', kind:'top', load:function (page) { return results({requestID:'trendingMovieDay', page:page || 1}, 'movie', 10); }},
+        {key:'love', title:'We Think You’ll Love These', load:function (page) { return results({requestID:'popularMovie', page:page || 1}, 'movie'); }},
         {key:'list', title:'My List', load:function () { return loadWatchlist().then(listItems); }},
-        {key:'anim', title:'Animation', load:function () { return results({requestID:'filterMovie', genreKeywords:'16', sortBy:'popularity.desc', page:1}, 'movie'); }},
-        {key:'drama', title:'Inspiring Movies', load:function () { return results({requestID:'filterMovie', genreKeywords:'18', sortBy:'popularity.desc', page:1}, 'movie'); }},
-        {key:'weekend', title:'Binge in a Weekend', load:function () { return results({requestID:'popularTv', page:1}, 'tv'); }},
-        {key:'top-tv', title:'Top 10 Shows in Poland Today', kind:'top', load:function () { return results({requestID:'trendingTvDay', page:1}, 'tv', 10); }},
-        {key:'critics', title:'Critically Acclaimed Movies', load:function () { return results({requestID:'topRatedMovie', page:1}, 'movie'); }},
-        {key:'fresh', title:'Fresh Picks Today', load:function () { return results({requestID:'onTheAirTv', page:1}, 'tv'); }},
-        {key:'adult', title:'Adult Animation', load:function () { return results({requestID:'filterTv', genreKeywords:'16', sortBy:'popularity.desc', page:1}, 'tv'); }}
+        {key:'anim', title:'Animation', load:function (page) { return results({requestID:'filterMovie', genreKeywords:'16', sortBy:'popularity.desc', page:page || 1}, 'movie'); }},
+        {key:'drama', title:'Inspiring Movies', load:function (page) { return results({requestID:'filterMovie', genreKeywords:'18', sortBy:'popularity.desc', page:page || 1}, 'movie'); }},
+        {key:'weekend', title:'Binge in a Weekend', load:function (page) { return results({requestID:'popularTv', page:page || 1}, 'tv'); }},
+        {key:'top-tv', title:'Top 10 Shows Today', kind:'top', load:function (page) { return results({requestID:'trendingTvDay', page:page || 1}, 'tv', 10); }},
+        {key:'critics', title:'Critically Acclaimed Movies', load:function (page) { return results({requestID:'topRatedMovie', page:page || 1}, 'movie'); }},
+        {key:'fresh', title:'Fresh Picks Today', load:function (page) { return results({requestID:'onTheAirTv', page:page || 1}, 'tv'); }},
+        {key:'adult', title:'Adult Animation', load:function (page) { return results({requestID:'filterTv', genreKeywords:'16', sortBy:'popularity.desc', page:page || 1}, 'tv'); }}
       ];
     },
     tv:function () {
       return [
-        {key:'tv-pop', title:'Popular Shows', load:function () { return results({requestID:'popularTv', page:1}, 'tv'); }, hero:true},
-        {key:'top-tv', title:'Top 10 Shows in Poland Today', kind:'top', load:function () { return results({requestID:'trendingTvDay', page:1}, 'tv', 10); }},
-        {key:'tv-air', title:'New Episodes', load:function () { return results({requestID:'onTheAirTv', page:1}, 'tv'); }},
-        {key:'tv-today', title:'Airing Today', load:function () { return results({requestID:'latestTv', page:1}, 'tv'); }},
-        {key:'tv-crime', title:'Crime Shows', load:function () { return results({requestID:'filterTv', genreKeywords:'80', sortBy:'popularity.desc', page:1}, 'tv'); }},
-        {key:'tv-comedy', title:'Comedy Shows', load:function () { return results({requestID:'filterTv', genreKeywords:'35', sortBy:'popularity.desc', page:1}, 'tv'); }},
-        {key:'adult', title:'Anime & Animation', load:function () { return results({requestID:'filterTv', genreKeywords:'16', sortBy:'popularity.desc', page:1}, 'tv'); }},
-        {key:'tv-scifi', title:'Sci-Fi & Fantasy', load:function () { return results({requestID:'filterTv', genreKeywords:'10765', sortBy:'popularity.desc', page:1}, 'tv'); }},
-        {key:'tv-top', title:'Top Rated Shows', load:function () { return results({requestID:'topRatedTv', page:1}, 'tv'); }}
+        {key:'tv-pop', title:'Popular Shows', load:function (page) { return results({requestID:'popularTv', page:page || 1}, 'tv'); }, hero:true},
+        {key:'top-tv', title:'Top 10 Shows Today', kind:'top', load:function (page) { return results({requestID:'trendingTvDay', page:page || 1}, 'tv', 10); }},
+        {key:'tv-air', title:'New Episodes', load:function (page) { return results({requestID:'onTheAirTv', page:page || 1}, 'tv'); }},
+        {key:'tv-today', title:'Airing Today', load:function (page) { return results({requestID:'latestTv', page:page || 1}, 'tv'); }},
+        {key:'tv-crime', title:'Crime Shows', load:function (page) { return results({requestID:'filterTv', genreKeywords:'80', sortBy:'popularity.desc', page:page || 1}, 'tv'); }},
+        {key:'tv-comedy', title:'Comedy Shows', load:function (page) { return results({requestID:'filterTv', genreKeywords:'35', sortBy:'popularity.desc', page:page || 1}, 'tv'); }},
+        {key:'adult', title:'Anime & Animation', load:function (page) { return results({requestID:'filterTv', genreKeywords:'16', sortBy:'popularity.desc', page:page || 1}, 'tv'); }},
+        {key:'tv-scifi', title:'Sci-Fi & Fantasy', load:function (page) { return results({requestID:'filterTv', genreKeywords:'10765', sortBy:'popularity.desc', page:page || 1}, 'tv'); }},
+        {key:'tv-top', title:'Top Rated Shows', load:function (page) { return results({requestID:'topRatedTv', page:page || 1}, 'tv'); }}
       ];
     },
     movie:function () {
       return [
-        {key:'movie-pop', title:'Popular Movies', load:function () { return results({requestID:'popularMovie', page:1}, 'movie'); }, hero:true},
-        {key:'top-movie', title:'Top 10 Movies in Poland Today', kind:'top', load:function () { return results({requestID:'trendingMovieDay', page:1}, 'movie', 10); }},
-        {key:'new', title:'New Releases', load:function () { return results({requestID:'latestMovie', page:1}, 'movie'); }},
-        {key:'movie-action', title:'Action Movies', load:function () { return results({requestID:'filterMovie', genreKeywords:'28', sortBy:'popularity.desc', page:1}, 'movie'); }},
-        {key:'movie-comedy', title:'Comedies', load:function () { return results({requestID:'filterMovie', genreKeywords:'35', sortBy:'popularity.desc', page:1}, 'movie'); }},
-        {key:'movie-horror', title:'Horror', load:function () { return results({requestID:'filterMovie', genreKeywords:'27', sortBy:'popularity.desc', page:1}, 'movie'); }},
-        {key:'anim', title:'Animation', load:function () { return results({requestID:'filterMovie', genreKeywords:'16', sortBy:'popularity.desc', page:1}, 'movie'); }},
-        {key:'critics', title:'Critically Acclaimed Movies', load:function () { return results({requestID:'topRatedMovie', page:1}, 'movie'); }}
+        {key:'movie-pop', title:'Popular Movies', load:function (page) { return results({requestID:'popularMovie', page:page || 1}, 'movie'); }, hero:true},
+        {key:'top-movie', title:'Top 10 Movies Today', kind:'top', load:function (page) { return results({requestID:'trendingMovieDay', page:page || 1}, 'movie', 10); }},
+        {key:'new', title:'New Releases', load:function (page) { return results({requestID:'latestMovie', page:page || 1}, 'movie'); }},
+        {key:'movie-action', title:'Action Movies', load:function (page) { return results({requestID:'filterMovie', genreKeywords:'28', sortBy:'popularity.desc', page:page || 1}, 'movie'); }},
+        {key:'movie-comedy', title:'Comedies', load:function (page) { return results({requestID:'filterMovie', genreKeywords:'35', sortBy:'popularity.desc', page:page || 1}, 'movie'); }},
+        {key:'movie-horror', title:'Horror', load:function (page) { return results({requestID:'filterMovie', genreKeywords:'27', sortBy:'popularity.desc', page:page || 1}, 'movie'); }},
+        {key:'anim', title:'Animation', load:function (page) { return results({requestID:'filterMovie', genreKeywords:'16', sortBy:'popularity.desc', page:page || 1}, 'movie'); }},
+        {key:'critics', title:'Critically Acclaimed Movies', load:function (page) { return results({requestID:'topRatedMovie', page:page || 1}, 'movie'); }}
       ];
     },
     'new':function () {
       return [
-        {key:'new', title:'New on Rive', load:function () { return results({requestID:'latestMovie', page:1}, 'movie'); }},
-        {key:'tv-air', title:'New Episodes', load:function () { return results({requestID:'onTheAirTv', page:1}, 'tv'); }},
-        {key:'top-tv', title:'Top 10 Shows in Poland Today', kind:'top', load:function () { return results({requestID:'trendingTvDay', page:1}, 'tv', 10); }},
-        {key:'top-movie', title:'Top 10 Movies in Poland Today', kind:'top', load:function () { return results({requestID:'trendingMovieDay', page:1}, 'movie', 10); }},
-        {key:'week-movie', title:'Popular This Week', load:function () { return results({requestID:'trendingMovie', page:1}, 'movie'); }},
-        {key:'tv-today', title:'Airing Today', load:function () { return results({requestID:'latestTv', page:1}, 'tv'); }}
+        {key:'new', title:'New on Rive', load:function (page) { return results({requestID:'latestMovie', page:page || 1}, 'movie'); }},
+        {key:'tv-air', title:'New Episodes', load:function (page) { return results({requestID:'onTheAirTv', page:page || 1}, 'tv'); }},
+        {key:'top-tv', title:'Top 10 Shows Today', kind:'top', load:function (page) { return results({requestID:'trendingTvDay', page:page || 1}, 'tv', 10); }},
+        {key:'top-movie', title:'Top 10 Movies Today', kind:'top', load:function (page) { return results({requestID:'trendingMovieDay', page:page || 1}, 'movie', 10); }},
+        {key:'week-movie', title:'Popular This Week', load:function (page) { return results({requestID:'trendingMovie', page:page || 1}, 'movie'); }},
+        {key:'tv-today', title:'Airing Today', load:function (page) { return results({requestID:'latestTv', page:page || 1}, 'tv'); }}
       ];
     }
   };
-  var dynamicRows = {cw:true, list:true};
+  var dynamicRows = {cw:true, list:true, liked:true};
   var rowCache = {};
   function invalidate(key) { delete rowCache[key]; }
   function loadRow(spec) {
@@ -470,7 +527,7 @@
   function renderHeader() {
     var html = logo + '<div class="nav">';
     NAV.forEach(function (item, index) { html += '<div class="ni" data-n="' + index + '">' + esc(item.label) + '</div>'; });
-    html += '</div><div class="tools"><div class="ic" data-n="search">' + icons.search + '</div><div class="ic" data-n="bell">' + icons.bell + '</div><div class="av" data-n="profile"><b></b><i>' + icons.caret + '</i></div></div>';
+    html += '</div><div class="tools"><div class="ic" data-n="search">' + icons.search + '</div><div class="av" data-n="profile"><b></b><i>' + icons.caret + '</i></div></div>';
     el.hdr.innerHTML = html;
     el.navItems = Array.prototype.slice.call(el.hdr.querySelectorAll('[data-n]'));
   }
@@ -501,7 +558,7 @@
       '<div class="tp"><div class="kick">' + logoMark() + esc(kicker) + '</div><div class="art"><b>' + esc(item.title) + '</b></div>' +
       '<p class="hsyn">' + esc(item.overview) + '</p>' +
       '<div class="btns"><div class="tb white" data-h="0">' + icons.play + '<span>Play</span></div><div class="tb grey" data-h="1">' + icons.info + '<span>More Info</span></div></div></div>' +
-      '<div class="rating"><span>' + esc(item.year || (item.type === 'tv' ? 'Series' : 'Movie')) + '</span></div></div>';
+      '<div class="rating"><span>' + esc((item.vote ? '★ ' + item.vote.toFixed(1) + '  ·  ' : '') + (item.year || (item.type === 'tv' ? 'Series' : 'Movie'))) + '</span></div></div>';
   }
   function logoMark() {
     return '<svg viewBox="0 0 36 36"><rect x="1" y="1" width="34" height="34" rx="9" fill="url(#rive-shell-logo)"/><path d="M7.6 8.2h6.3q7.9 0 7.9 5.5 0 3.9-3.9 5.1l4.7 7.5h-4.8l-4.3-7.1v7.1H7.6zm4.3 3.9v3.9h2q2.7 0 2.7-2t-2.7-1.9z" fill="#141414"/><path d="M14.7 23.5q-1.2-2.4.8-3.5 2-1.2 3.1 1.2l2.8 5.5 5.1-11.8q1.2-2.8 3.5-1.6 2.4 1.2 1.2 3.5L25.1 30.5q-1.2 2.8-3.5 2.8t-3.5-2.4z" fill="#141414"/></svg>';
@@ -550,7 +607,7 @@
       }
       var rowEls = el.page.querySelectorAll('.row');
       rows.forEach(function (row, index) {
-        view.blocks.push({type:'row', el:rowEls[index], items:row.items, kind:row.spec.kind, key:row.spec.key, index:0, cards:rowEls[index].querySelectorAll('.cd')});
+        view.blocks.push({type:'row', el:rowEls[index], items:row.items, kind:row.spec.kind, key:row.spec.key, spec:row.spec, page:1, index:0, cards:rowEls[index].querySelectorAll('.cd')});
       });
       finishRender(keepFocus);
     });
@@ -845,6 +902,7 @@
         var next = block.index + (direction === 'left' ? -1 : 1);
         if (next < 0 || next >= block.items.length) return 'edge';
         block.index = next;
+        if (next >= block.items.length - 5) loadMore(block);
       } else if (direction === 'up') {
         if (focus.block === 0) return toNav();
         focus.block--;
@@ -876,6 +934,26 @@
       return 'ok';
     }
     return 'edge';
+  }
+  function loadMore(block) {
+    if (block.loading || block.done || block.kind || dynamicRows[block.key] || block.page >= 5 || block.items.length < 10) return;
+    block.loading = true;
+    var page = block.page + 1, owner = view;
+    block.spec.load(page).then(function (items) {
+      block.loading = false;
+      if (view !== owner) return;
+      var seen = {};
+      block.items.forEach(function (item) { seen[item.type + item.id] = true; });
+      var fresh = (items || []).filter(function (item) { return !seen[item.type + item.id]; });
+      block.page = page;
+      if (!fresh.length) { block.done = true; return; }
+      var tops = topIds(), html = '';
+      fresh.forEach(function (item, i) { html += cardHTML(item, block.kind, block.items.length + i, tops); });
+      block.items = block.items.concat(fresh);
+      block.el.querySelector('.trk').insertAdjacentHTML('beforeend', html);
+      block.cards = block.el.querySelectorAll('.cd');
+      hydrate();
+    }, function () { block.loading = false; });
   }
   function moveKeys(block, direction) {
     var i = block.index, top = i < 3, col = top ? block.col : (i - 3) % 6;
@@ -912,7 +990,6 @@
     if (focus.block === -1) {
       var node = el.navItems[navIndex], id = NAV[navIndex] ? NAV[navIndex].id : node.getAttribute('data-n');
       if (id === 'profile') { go('/settings'); return true; }
-      if (id === 'bell') return true;
       if (id === view.section) { if (view.blocks.length) { focus.block = 0; applyFocus(); } return true; }
       openSection(id);
       return true;
@@ -942,7 +1019,7 @@
   function modalBase(item) {
     return '<div class="md"><div class="mh" style="background-image:url(\'' + image(item.backdrop, 'w1280') + '\')"><div class="x">' + icons.close + '</div>' +
       '<div class="tp2"><div class="kick">' + logoMark() + (item.type === 'tv' ? 'Series' : 'Movie') + '</div><div class="art"><b>' + esc(item.title) + '</b></div></div>' +
-      '<div class="bs"><div class="tb white" data-a="0">' + icons.play + '<span>Play</span></div><div class="cb" data-a="1">' + (inList(item) ? icons.check : icons.plus) + '</div><div class="cb" data-a="2">' + icons.thumb + '</div></div><div class="mt2">' + icons.mute + '</div></div>' +
+      '<div class="bs"><div class="tb white" data-a="play">' + icons.play + '<span>Play</span></div><div class="cb" data-a="list">' + (inList(item) ? icons.check : icons.plus) + '</div><div class="cb' + (isLiked(item) ? ' liked' : '') + '" data-a="like">' + icons.thumb + '</div></div></div>' +
       '<div class="mi"><div class="ml"><div class="meta">' + metaHTML(item, null) + '</div><p class="ms">' + esc(item.overview) + '</p></div><div class="mr"></div></div>' +
       '<div class="eps"></div><div class="sim"></div></div>';
   }
@@ -969,8 +1046,12 @@
       el.mw.querySelector('.ml .meta').innerHTML = metaHTML(item, data);
       el.mw.querySelector('.ms').textContent = item.overview || '';
       var art = el.mw.querySelector('.mh .art b');if (art) art.textContent = item.title;
-      var play = el.mw.querySelector('[data-a="0"] span');
+      var play = el.mw.querySelector('[data-a="play"] span');
       if (entry && entry.progress > 1) play.textContent = 'Resume';
+      if (entry) {
+        el.mw.querySelector('.mh .bs').insertAdjacentHTML('beforeend', '<div class="cb" data-a="remove">' + icons.remove + '</div>');
+        modalFocus();
+      }
       renderCast(m, data);
       if (item.type === 'tv') {
         m.seasons = (data.seasons || []).filter(function (s) { return s.season_number > 0 && s.episode_count > 0 && (!s.air_date || s.air_date <= today()); });
@@ -980,6 +1061,14 @@
         loadEpisodes(m);
       }
       loadSimilar(m);
+    });
+    trailerKey(item).then(function (key) {
+      if (modal !== m || !key) return;
+      m.trailer = key;
+      var buttons = el.mw.querySelector('.mh .bs'), remove = buttons.querySelector('[data-a="remove"]');
+      var html = '<div class="tb grey" data-a="trailer">' + icons.play + '<span>Trailer</span></div>';
+      if (remove) remove.insertAdjacentHTML('beforebegin', html);else buttons.insertAdjacentHTML('beforeend', html);
+      modalFocus();
     });
     logoFor(item).then(function (path) {
       if (modal !== m || !path) return;
@@ -1062,12 +1151,13 @@
   }
   function modalNode() {
     if (!modal) return null;
-    if (modal.zone === 'act') return el.mw.querySelector('[data-a="' + modal.act + '"]');
+    if (modal.zone === 'act') return modalActions()[modal.act] || null;
     if (modal.zone === 'season') return el.mw.querySelector('.dd[data-d="season"]');
     if (modal.zone === 'ep') return el.mw.querySelector('.ei[data-e="' + modal.ep + '"]');
     if (modal.zone === 'sim') return el.mw.querySelector('.sc[data-s="' + modal.sim + '"]');
     return null;
   }
+  function modalActions() { return el.mw.querySelectorAll('.mh .bs [data-a]'); }
   function modalFocus() {
     Array.prototype.forEach.call(el.mw.querySelectorAll('.f'), function (node) { node.classList.remove('f'); });
     var node = modalNode();
@@ -1097,7 +1187,7 @@
     }
     if (m.zone === 'act') {
       if (direction === 'left') m.act = Math.max(0, m.act - 1);
-      else if (direction === 'right') m.act = Math.min(2, m.act + 1);
+      else if (direction === 'right') m.act = Math.min(modalActions().length - 1, m.act + 1);
       else if (direction === 'down' && zones.length > 1) enter(1, true);
       else return 'edge';
     } else if (m.zone === 'season') {
@@ -1121,19 +1211,31 @@
   function activateModal() {
     var m = modal;
     if (m.zone === 'act') {
-      if (m.act === 0) {
+      var action = modalNode() ? modalNode().getAttribute('data-a') : 'play';
+      if (action === 'play') {
         if (m.item.type === 'tv') {
           var e = m.entry && m.entry.season ? m.entry : null;
           var ep = m.episodes[m.current || 0];
           play(m.item, e ? e.season : m.season, e ? e.episode : ep ? ep.episode_number : 1);
         } else resume(m.item);
-      } else if (m.act === 1) {
+      } else if (action === 'list') {
         var added = toggleList(m.item);
-        el.mw.querySelector('[data-a="1"]').innerHTML = added ? icons.check : icons.plus;
-      } else {
+        el.mw.querySelector('[data-a="list"]').innerHTML = added ? icons.check : icons.plus;
+      } else if (action === 'like') {
         toggleLike(m.item);
-        el.mw.querySelector('[data-a="2"]').style.background = isLiked(m.item) ? '#fff' : '';
-        el.mw.querySelector('[data-a="2"]').style.color = isLiked(m.item) ? '#000' : '';
+        el.mw.querySelector('[data-a="like"]').classList.toggle('liked', isLiked(m.item));
+      } else if (action === 'trailer' && m.trailer) {
+        openTrailer(m.trailer);
+      } else if (action === 'remove') {
+        var node = el.mw.querySelector('[data-a="remove"]');
+        removeContinue(m.item).then(function () {
+          if (modal !== m) return;
+          m.entry = null;
+          if (node) node.remove();
+          m.act = Math.min(m.act, modalActions().length - 1);
+          var label = el.mw.querySelector('[data-a="play"] span');if (label) label.textContent = 'Play';
+          modalFocus();
+        });
       }
       return true;
     }
@@ -1237,7 +1339,7 @@
     document.documentElement.setAttribute('data-rive-shell', '');
     host.hidden = false;
     if (original.suspend) original.suspend.call(nav);
-    modal = null;modalStack = [];closeList();el.ov.classList.remove('on');
+    modal = null;modalStack = [];closeList();closeTrailer();el.ov.classList.remove('on');
     var back = takeReturn(), params = new URLSearchParams(location.search);
     if (!back && location.pathname === '/detail' && /^(movie|tv)$/.test(params.get('type')) && params.get('id')) {
       back = {section:'home', block:0, index:0, modal:{type:params.get('type'), id:params.get('id')}};
@@ -1249,7 +1351,7 @@
     if (!active) return;
     active = false;
     clearTimeout(previewTimer);
-    closeList();
+    closeList();closeTrailer();
     document.documentElement.removeAttribute('data-rive-shell');
     if (host) host.hidden = true;
     if (original.resume) original.resume.call(nav);
@@ -1285,6 +1387,7 @@
     move:function (direction) {
       if (!ready) return 'ok';
       clearTimeout(previewTimer);
+      if (trailer) return 'ok';
       if (list) return moveList(direction);
       if (modal) return moveModal(direction);
       return moveBrowse(direction);
@@ -1292,11 +1395,13 @@
     target:function () { return {shell:true}; },
     activate:function () {
       if (!ready) return true;
+      if (trailer) { trailer.paused = !trailer.paused; trailerCommand(trailer.paused ? 'pauseVideo' : 'playVideo'); return true; }
       if (list) { var chosen = list.index, choose = list.choose; closeList(); choose(chosen); return true; }
       if (modal) return activateModal();
       return activateBrowse();
     },
     closeDropdown:function () {
+      if (closeTrailer()) return true;
       if (list) { closeList(); return true; }
       if (modal) return closeModal();
       if (!view) return false;
@@ -1315,6 +1420,7 @@
     suspend:function () { suspended = true; clearTimeout(previewTimer); hidePreview(); if (el.stage) el.stage.classList.add('idle'); },
     first:function () { if (view) applyFocus(); return true; },
     media:function (action) {
+      if (trailer) { trailer.paused = action === 'pause' || (action === 'toggle' && !trailer.paused); trailerCommand(trailer.paused ? 'pauseVideo' : 'playVideo'); return true; }
       if (action !== 'toggle' && action !== 'play') return false;
       var item = focusedItem();
       if (!item) return false;

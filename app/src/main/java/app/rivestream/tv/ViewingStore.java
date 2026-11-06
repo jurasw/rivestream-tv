@@ -12,7 +12,7 @@ final class ViewingStore {
     private static final Set<String> KEYS = new HashSet<>(Arrays.asList(
         "RiveStreamSettings", "RiveStreamWatchlist", "RiveStreamFBWatchlist",
         "RiveStreamWatchTracker", "RiveStreamContinueWatching", "RiveStreamFBContinueWatching",
-        "RiveTVProgress", "RiveTVPlaybackSettings"));
+        "RiveTVProgress", "RiveTVPlaybackSettings", "RiveTVLiked", "RiveTVLastServer"));
     private final SharedPreferences prefs;
 
     ViewingStore(Context context) { prefs = context.getSharedPreferences("viewing_data", Context.MODE_PRIVATE); }
