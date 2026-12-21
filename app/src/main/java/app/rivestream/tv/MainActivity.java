@@ -74,6 +74,9 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
     static final String[] AD_HOSTS={"adsco.re","cdn4ads.com","llvpn.com","luugy.com","rtmark.net","rapidadexchange.com","adexchangerapid.com","usrpubtrck.com","usrpubtrk.com","intellipopup.com","histats.com","predictivdisplay.com","trackzonas.com","rlsredirect.com","misradstore.com","panterlorius.com","cokedpariti.com","unlaxguttus.com","urbanfungose.com","mc.yandex.ru","mc.yandex.com","clarity.ms"};
     static boolean adHost(String host){if(host==null)return false;host=host.toLowerCase(java.util.Locale.ROOT);for(String ad:AD_HOSTS)if(host.equals(ad)||host.endsWith("."+ad))return true;return false;}
     private static final String ASSET_HOST = "rivetv.assets";
+    private static final String CHALLENGE = "(window===window.top&&/(^|\\.)rivestream\\.app$/.test(location.hostname)&&(!!window._cf_chl_opt||(function(){try{var n=performance.getEntriesByType('navigation')[0];return !!n&&(n.responseStatus===403||n.responseStatus===503);}catch(_){return false;}})()))";
+    private static final String CHALLENGE_FRAME = "(location.hostname==='challenges.cloudflare.com'&&/^https:\\/\\/(www\\.)?rivestream\\.app$/.test((location.ancestorOrigins||[])[0]||''))";
+    static String outsideChallenge(String script){return "(function(){if("+CHALLENGE+"||"+CHALLENGE_FRAME+")return;\n"+script+"\n})();";}
     private static final int VOICE_SEARCH = 7;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private WebView web;
@@ -140,9 +143,6 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.getSettings().setNeedInitialFocus(false);
-        // Keep the installed engine's genuine Chrome version. A fabricated version hides compatibility issues.
-        String ua=web.getSettings().getUserAgentString();
-        web.getSettings().setUserAgentString(ua.replace("; wv", "").replace("Version/4.0 ", "").replace(" Mobile", ""));
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,true);
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
@@ -152,13 +152,13 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
                 (view,message,origin,mainFrame,reply)->{if(mainFrame){viewingStore.accept(message.getData());refreshStorageBootstrap();}});
         }
         bootstrapScript=readAsset("tv-bootstrap.js");
-        compatibilityScript=readAsset("tv-compat.js")+"\n"+readAsset("tv-playback.js")+"\n"+readAsset("tv-player.js")+"\n"+readAsset("tv-ads.js");
+        compatibilityScript=outsideChallenge("if(location.hostname!=='challenges.cloudflare.com'){\n"+readAsset("tv-compat.js")+"\n"+readAsset("tv-playback.js")+"\n"+readAsset("tv-player.js")+"\n}\n"+readAsset("tv-ads.js"));
         if(WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)){
             documentStartSupported=true;
             WebViewCompat.addDocumentStartJavaScript(web,compatibilityScript,new HashSet<>(Arrays.asList("*")));
             refreshStorageBootstrap();
         }
-        navigationScript=compatibilityScript+"\n"+bootstrapScript+"\nwindow.RiveTVTheme="+JSONObject.quote(readAsset("tv-theme.css"))+";\n"+readAsset("tv-navigation.js")+"\n"+readAsset("tv-shell.js")+"\n"+readAsset("tv-servers.js");
+        navigationScript=compatibilityScript+"\n"+outsideChallenge(bootstrapScript+"\nwindow.RiveTVTheme="+JSONObject.quote(readAsset("tv-theme.css"))+";\n"+readAsset("tv-navigation.js")+"\n"+readAsset("tv-shell.js")+"\n"+readAsset("tv-servers.js"));
         web.setOnFocusChangeListener((v,focus)->{if(!focus)stopArrowNavigation();syncWebFocus(focus && !pointerMode);});
         cursor=new CursorView();
         cursor.setVisibility(View.GONE);
@@ -246,7 +246,7 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
             @Override public void onPageStarted(WebView w,String url,android.graphics.Bitmap icon){
                 updateNavigation(url);
                 beginLoading(url);
-                if(!documentStartSupported && isRive(Uri.parse(url)))w.evaluateJavascript(viewingStore.restoreScript()+compatibilityScript+"\n"+bootstrapScript,null);
+                if(!documentStartSupported && isRive(Uri.parse(url)))w.evaluateJavascript(compatibilityScript+"\n"+outsideChallenge(viewingStore.restoreScript()+bootstrapScript),null);
             }
             @Override public void onPageFinished(WebView w,String url){
                 if(pageFailed) return;
@@ -259,7 +259,7 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
             }
             @Override public void onReceivedHttpError(WebView w,WebResourceRequest req,android.webkit.WebResourceResponse response){
                 if(!req.isForMainFrame() && response.getStatusCode()==403 && "primesrc.me".equals(req.getUrl().getHost()) && "/api/v1/l".equals(req.getUrl().getPath()))showSourceError();
-                if(req.isForMainFrame() && response.getStatusCode()>=400)showError("The server returned error "+response.getStatusCode()+".\nTry again in a moment.");
+                if(req.isForMainFrame() && response.getStatusCode()>=400 && !cloudflareChallenge(response))showError("The server returned error "+response.getStatusCode()+".\nTry again in a moment.");
             }
             @Override public boolean onRenderProcessGone(WebView w,android.webkit.RenderProcessGoneDetail detail){
                 long now=SystemClock.uptimeMillis();
@@ -407,20 +407,25 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
         },1500);
     }
     private void injectNavigation(WebView view){
-        view.evaluateJavascript(phoneScript()+viewingStore.restoreScript()+navigationScript,result->{if(web!=null)syncWebFocus(web.hasFocus() && !pointerMode && activeDialog==null);});
+        view.evaluateJavascript(phoneScript()+outsideChallenge(viewingStore.restoreScript())+navigationScript,result->{if(web!=null)syncWebFocus(web.hasFocus() && !pointerMode && activeDialog==null);});
     }
     private void refreshStorageBootstrap(){
         if(!documentStartSupported || web==null || bootstrapScript==null)return;
         if(storageBootstrap!=null)storageBootstrap.remove();
-        storageBootstrap=WebViewCompat.addDocumentStartJavaScript(web,viewingStore.restoreScript()+bootstrapScript,
+        storageBootstrap=WebViewCompat.addDocumentStartJavaScript(web,outsideChallenge(viewingStore.restoreScript()+bootstrapScript),
             new HashSet<>(Arrays.asList("https://www.rivestream.app","https://rivestream.app")));
     }
     private void pollPageReady(int generation){
         handler.postDelayed(()->{
             if(web==null || generation!=pageGeneration || pageFailed)return;
-            web.evaluateJavascript("window.RiveTV ? RiveTV.pageState() : 'loading'",result->{
+            web.evaluateJavascript("window.RiveTV ? RiveTV.pageState() : "+CHALLENGE+" ? 'challenge' : 'loading'",result->{
                 if(web==null || generation!=pageGeneration || pageFailed)return;
-                if("\"ready\"".equals(result)){
+                if("\"challenge\"".equals(result)){
+                    web.setBackgroundColor(Color.WHITE);
+                    if(loading.getVisibility()==View.VISIBLE){loading.animate().cancel();loading.setVisibility(View.GONE);showNotice("Cloudflare is checking the connection. If a checkbox appears, hold OK to use the cursor.");}
+                    loadingStarted=SystemClock.uptimeMillis();pollPageReady(generation);
+                }else if("\"ready\"".equals(result)){
+                    web.setBackgroundColor(0xff141414);
                     web.postVisualStateCallback(generation,new WebView.VisualStateCallback(){
                         @Override public void onComplete(long id){
                             if(web==null || generation!=pageGeneration || pageFailed)return;
@@ -433,6 +438,11 @@ public final class MainActivity extends Activity implements AppUpdater.Host {
                 else pollPageReady(generation);
             });
         },250);
+    }
+    private static boolean cloudflareChallenge(WebResourceResponse response){
+        Map<String,String> headers=response.getResponseHeaders();
+        if(headers!=null)for(Map.Entry<String,String> header:headers.entrySet())if("cf-mitigated".equalsIgnoreCase(header.getKey()) && "challenge".equalsIgnoreCase(header.getValue()))return true;
+        return false;
     }
     private void showSourceError(){
         if(web==null || pageFailed || !onWatch())return;

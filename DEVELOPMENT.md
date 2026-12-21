@@ -22,6 +22,10 @@ Regresje: `scripts/test-playback.sh` — 62 kontrole preferencji, odliczania, pa
 
 Lokalna aplikacja APK do obsługi **https://www.rivestream.app/** pilotem telewizora. Ma menu TV, zaznaczanie kafelków strzałkami, wyszukiwanie klawiaturą ekranową z jej systemowym dyktowaniem, listy wyboru dostosowane do pilota, pełny ekran odtwarzacza oraz przełączany kursor do osadzonych odtwarzaczy. Podczas oglądania menu boczne chowa się automatycznie. Historia, ustawienia strony i sesja są zapisywane w prywatnym WebView aplikacji.
 
+## Wersja 1.10.1 — weryfikacja Cloudflare na rivestream.app
+
+Strona `rivestream.app` potrafi odpowiedzieć HTTP 403 z weryfikacją Cloudflare. Wersja 1.10.0 rysowała na niej swój interfejs i ukrywała `body`, więc zostawał pusty ekran „Home”. Teraz skrypty aplikacji nie działają na stronie weryfikacji ani w jej ramce, a aplikacja pokazuje ją użytkownikowi i czeka na wynik. User agent jest oryginalnym user agentem WebView: usuwanie z niego `wv` zostało wycofane. Aplikacja nadal nie rozwiązuje ani nie klika captchy.
+
 ## Wersja 1.10.0 — zwiastuny, ustawienia napisów i klucz z telefonu
 
 - Okno tytułu ma przycisk Trailer (YouTube z `movieVideos`/`tvVideos`, osadzony `youtube-nocookie.com`). OK pauzuje, Wstecz zamyka. Przycisk znika, gdy TMDB nie ma filmu z YouTube.
